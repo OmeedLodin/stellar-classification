@@ -13,3 +13,6 @@ venv/
 
 # Models
 models/
+
+# Rebuilt SDSS data (too large for GitHub; provenance in the manifest)
+data/dr18/
