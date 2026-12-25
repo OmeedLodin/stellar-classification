@@ -89,7 +89,9 @@ def _define_feature_sets():
         "no_brightness": colour + concentration + BASE_GROUPS["shape"],
         **{f"band_{b}": in_band[b] for b in BANDS},
         **{f"drop_band_{b}": _without(in_band[b]) for b in BANDS},
-        **{f"drop_{name}": _without(group) for name, group in BASE_GROUPS.items()},
+        # `all` without the fluxes is already there as `no_flux`
+        **{f"drop_{name}": _without(group) for name, group in BASE_GROUPS.items()
+           if name != "petro_flux"},
         "colour": colour,
         "psf_colour": [f"psfMag_{a}-psfMag_{b}" for a, b in COLOUR_PAIRS],
         "concentration": concentration,
