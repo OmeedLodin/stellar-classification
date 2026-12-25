@@ -219,3 +219,9 @@ Potential future extensions include:
 - Asad Murad
 
 ---
+
+# AI Assistance
+
+I used Claude (Anthropic) to help write and review code and compare design options. I chose the research question, data and methods, wrote the final draft and checked the results. Any errors are mine.
+
+---
