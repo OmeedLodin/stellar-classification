@@ -16,3 +16,7 @@ models/
 
 # Rebuilt SDSS data (too large for GitHub; provenance in the manifest)
 data/dr18/
+
+# Per-object results (too large for GitHub; tables are in results/summary/)
+results/objects/
+results/runs/

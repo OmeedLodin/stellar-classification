@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "about": "Files written by src/experiment_runner.py. Classes are always in the order GALAXY, QSO, STAR. A metric is null where it is undefined, for example the recall of a class with no objects.",
+  "files": {
+    "tuning/<model>.csv": "Hyperparameter search on the reference configuration, one row per combination",
+    "summary/<model>.csv": "One row per finished configuration, built from the files in runs/",
+    "objects/<test_set>.csv": "Test objects, in the row order of the arrays in the .npz files",
+    "runs/<model>/settings.json": "Data settings, versions and hyperparameters shared by every configuration of the model",
+    "runs/<model>/<feature_set>/<config_id>.json": "Everything recorded about one configuration; it exists only if the configuration finished",
+    "runs/<model>/<feature_set>/<config_id>.npz": "Predictions of the final fit for every test object",
+    "runs/<model>/<feature_set>/<config_id>.error.txt": "Error of a configuration that failed; removed once it succeeds"
+  },
+  "config_id": "<model>__<feature_set>__<outliers>__<scaling>__<imbalance>__<labels>",
+  "run": {
+    "config_id": "Name of the configuration",
+    "config": {
+      "model": "dummy, lr, knn, dt, rf or svm",
+      "feature_set": "Name of the feature set in src/feature_sets.py",
+      "outliers": "T0 keep everything, T1 remove impossible values and failed radii, T2 remove clean = 0, T3 clip at the 0.5th and 99.5th percentiles",
+      "scaling": "Scaling method in src/preprocessing.py",
+      "imbalance": "Class imbalance strategy in src/preprocessing.py",
+      "labels": "all_labels, or clean_labels to train on zWarning = 0 only"
+    },
+    "same_as": "Configuration this result was copied from because the two are identical, or null. The copy has no .npz file of its own",
+    "params": "Hyperparameters of the model. For svm, gamma = gamma_scale / (number of features x variance of the training data)",
+    "features": "Columns the final model was fitted on",
+    "n_fit": "Objects in the final fit, after the outlier and label rules and before resampling",
+    "cv": {
+      "folds": "List of the metrics below for each of the 5 folds, with fit_seconds, predict_seconds and n_iter",
+      "mean": "Mean over the folds of every metric that is a single number",
+      "std": "Standard deviation over the folds of the same metrics"
+    },
+    "same_selection": {
+      "all": "Metrics below on the whole same-selection test set",
+      "T1_flagged": "On the test objects outlier rule T1 would remove, or null if there are none",
+      "T1_kept": "On the other test objects",
+      "T2_flagged": "On the test objects with clean = 0, or null if there are none",
+      "T2_kept": "On the test objects with clean = 1",
+      "fit_seconds": "Time to resample the training set and fit the model (s)",
+      "predict_seconds": "Time to score the whole test set (s)",
+      "n_iter": "Iterations of the solver (lr only, limit 1000); null for the other models"
+    },
+    "preprocess_seconds": "Time to clip, select, scale and convert the data of the 5 folds and the final fit (s). Shared by configurations that differ only in the imbalance strategy",
+    "backend": "Where the model was fitted: gpu, cpu or mixed",
+    "fallback_reasons": "Why cuml.accel used the CPU, if it did",
+    "warnings": "Distinct warnings raised while fitting and scoring",
+    "started_utc": "Start time (UTC)",
+    "source": "Script or notebook that started the run",
+    "hardware": "Operating system, number of CPU threads and GPU name",
+    "git_commit": "Commit checked out during the run",
+    "code_sha256": "SHA-256 over the Python files in src/, to spot code that differs from the commit",
+    "schema_version": "Version of this file",
+    "train_size": "Training objects drawn from the training pool, before the outlier and label rules",
+    "same_selection_size": "Objects held out of the training pool, before the zWarning = 0 cut",
+    "random_state": "Random seed",
+    "accelerated": "True if the run was started through cuml.accel",
+    "versions": "Python and library versions",
+    "data_sha256": "SHA-256 of each data file"
+  },
+  "metrics": {
+    "n_objects": "Number of objects scored",
+    "accuracy": "Share of correct predictions",
+    "balanced_accuracy": "Mean recall over the classes present",
+    "macro_precision": "Mean precision over the three classes",
+    "macro_recall": "Mean recall over the three classes",
+    "macro_f1": "Mean F1 over the three classes; ranks the configurations",
+    "weighted_precision": "Mean precision weighted by class size",
+    "weighted_recall": "Mean recall weighted by class size",
+    "weighted_f1": "Mean F1 weighted by class size",
+    "mcc": "Matthews correlation coefficient",
+    "precision": "Precision per class",
+    "recall": "Recall per class",
+    "f1": "F1 per class",
+    "support": "Number of objects per class",
+    "confusion": "Confusion matrix in counts: rows are true classes, columns predicted classes",
+    "confusion_normalized": "The same, divided by the number of objects in each true class",
+    "roc_auc": "Area under the ROC curve of each class against the other two",
+    "macro_roc_auc": "Mean of the three",
+    "log_loss": "Log loss from the probabilities; null for svm, which gives decision scores"
+  },
+  "npz": {
+    "predicted": "Predicted class per object: 0 GALAXY, 1 QSO, 2 STAR (uint8)",
+    "scores": "One score per class and object: probabilities, or one-vs-one decision scores for svm (float16)"
+  }
+}
