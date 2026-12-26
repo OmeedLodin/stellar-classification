@@ -11,12 +11,12 @@ written last. A run can therefore be stopped at any point, with Ctrl+C or by
 switching the computer off, and the same command carries on where it stopped.
 
 Usage, from the repo root (leave out "-m cuml.accel" to run on the CPU):
-    python -m cuml.accel src/experiment_runner.py tune lr --train-size 100000 --test-size 100000
-    python -m cuml.accel src/experiment_runner.py run lr --train-size 100000 --test-size 100000 --hours 24
+    python -m cuml.accel src/experiment_runner.py tune lr --train-size 50000 --test-size 100000
+    python -m cuml.accel src/experiment_runner.py run lr --train-size 50000 --test-size 100000 --hours 24
     python src/experiment_runner.py summary lr
 
 or from a notebook:
-    runner = ExperimentRunner(train_size=100_000, same_selection_size=100_000)
+    runner = ExperimentRunner(train_size=50_000, same_selection_size=100_000)
     runner.tune("lr")
     runner.run("lr", hours=24)
     table = summarize("lr")
@@ -479,11 +479,12 @@ class ExperimentRunner:
     def run(self, model, params=None, feature_sets=None, hours=None):
         """Run the configurations that aren't finished yet.
 
-        Stops after `hours`, on Ctrl+C or when the grid is done. A configuration
+        Uses the model's grid hyperparameters unless `params` is given. Stops
+        after `hours`, on Ctrl+C or when the grid is done. A configuration
         that fails is noted in an .error.txt file and tried again next time.
         """
         if params is None:
-            params = best_params(model, self.results_dir) if SPECS[model].tuning_grid else {}
+            params = grid_params(model, self.results_dir)
         self._check_settings(model, params)
         self._save_objects()
 
@@ -547,6 +548,14 @@ def best_params(model, results_dir=RESULTS_DIR):
     if len(table) != n_expected:
         raise ValueError(f"{path} has {len(table)} of {n_expected} combinations; finish tuning first")
     return json.loads(table.loc[table["macro_f1_mean"].idxmax(), "params"])
+
+
+def grid_params(model, results_dir=RESULTS_DIR):
+    """Hyperparameters the grid runs with: the ones set in SPECS, otherwise the best from tuning."""
+    spec = SPECS[model]
+    if spec.grid_params is not None:
+        return dict(spec.grid_params)
+    return best_params(model, results_dir) if spec.tuning_grid else {}
 
 
 def summarize(model, results_dir=RESULTS_DIR):

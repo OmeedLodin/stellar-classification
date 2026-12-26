@@ -82,8 +82,10 @@ def logistic_regression(params, weights):
 class ModelSpec:
     # (hyperparameters, class weights or None) -> unfitted model
     build: Callable
-    # Values tried once on the reference configuration, then reused for the whole grid
+    # Values tried once on the reference configuration
     tuning_grid: dict = field(default_factory=dict)
+    # Hyperparameters the whole grid runs with. None: the best combination from tuning
+    grid_params: dict | None = None
     scalings: tuple = tuple(SCALINGS)
     imbalance: tuple = tuple(IMBALANCE)
     # Scaling of the reference configuration
@@ -118,7 +120,7 @@ SPECS = {
     "dt": ModelSpec(
         build=lambda params, weights: DecisionTreeClassifier(
             random_state=RANDOM_STATE, class_weight=weights, **params),
-        tuning_grid={"max_depth": [8, 12, 16, 24], "min_samples_leaf": [1, 5, 20, 50]},
+        tuning_grid={"max_depth": [4, 6, 8, 12, 16, 24], "min_samples_leaf": [1, 5, 20, 50]},
         scalings=("none",), reference_scaling="none",
     ),
     "rf": ModelSpec(
@@ -126,12 +128,16 @@ SPECS = {
             random_state=RANDOM_STATE, class_weight=weights, n_jobs=-1, **params),
         tuning_grid={"n_estimators": [100, 300], "max_depth": [12, 16, 24],
                      "min_samples_leaf": [1, 5]},
+        # 300 trees scored 0.0002 higher in macro-F1 but took three times as long to fit
+        grid_params={"n_estimators": 100, "max_depth": 24, "min_samples_leaf": 1},
         scalings=("none",), reference_scaling="none",
         gpu_class="RandomForestClassifier",
     ),
     "svm": ModelSpec(
         build=lambda params, weights: OneVsOneSVC(class_weight=weights, **params),
         tuning_grid={"C": [1, 10, 100], "gamma_scale": [0.3, 1, 3]},
+        # C = 100 with a gamma_scale of 0.3 scored 0.0004 higher in macro-F1, but fits slow down as C grows
+        grid_params={"C": 10, "gamma_scale": 1},
         # Two to three times faster on the GPU than 64-bit, with the same scores
         gpu_class="SVC", precision="float32", probabilities=False,
     ),
